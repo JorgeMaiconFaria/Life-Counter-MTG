@@ -5,67 +5,72 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="img/fav2.png">
     <link rel="stylesheet" href="css/estilo.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script defer src="script/script.js"></script>
     <title>Life Counter</title>
 </head>
 <body>
-    <button id="menuBTN"><i class="fa fa-bars"></i></button>
+    <button id="menuBTN" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="3" rx="1.5"/>
+            <rect x="2" y="10.5" width="20" height="3" rx="1.5"/>
+            <rect x="2" y="17" width="20" height="3" rx="1.5"/>
+        </svg>
+    </button>
     <div id="menu">
         <h2 class="menuTitle">Cores</h2>
         <div id="colors">
-            <button id="branco" class="manaColor"></button>
-            <button id="azul" class="manaColor"></button>
-            <button id="preto" class="manaColor"></button>
-            <button id="vermelho" class="manaColor"></button>
-            <button id="verde" class="manaColor"></button>
+            <button id="branco" class="manaColor" aria-label="Branco"></button>
+            <button id="azul" class="manaColor" aria-label="Azul"></button>
+            <button id="preto" class="manaColor" aria-label="Preto"></button>
+            <button id="vermelho" class="manaColor" aria-label="Vermelho"></button>
+            <button id="verde" class="manaColor" aria-label="Verde"></button>
         </div>
         <h2 class="menuTitle">Guildas</h2>
         <div id="guildas">
-            <button id="azhorus" class="manaColor guild"></button>
-            <button id="dimir" class="manaColor guild"></button>
-            <button id="rakdos" class="manaColor guild"></button>
-            <button id="gruul" class="manaColor guild"></button>
-            <button id="golgari" class="manaColor guild"></button>
-            <button id="selesnya" class="manaColor guild"></button>
-            <button id="orzhov" class="manaColor guild"></button>
-            <button id="boros" class="manaColor guild"></button>
-            <button id="izzit" class="manaColor guild"></button>
-            <button id="simic" class="manaColor guild"></button>
+            <button id="azorius" class="manaColor guild" aria-label="Azorius"></button>
+            <button id="dimir" class="manaColor guild" aria-label="Dimir"></button>
+            <button id="rakdos" class="manaColor guild" aria-label="Rakdos"></button>
+            <button id="gruul" class="manaColor guild" aria-label="Gruul"></button>
+            <button id="golgari" class="manaColor guild" aria-label="Golgari"></button>
+            <button id="selesnya" class="manaColor guild" aria-label="Selesnya"></button>
+            <button id="orzhov" class="manaColor guild" aria-label="Orzhov"></button>
+            <button id="boros" class="manaColor guild" aria-label="Boros"></button>
+            <button id="izzet" class="manaColor guild" aria-label="Izzet"></button>
+            <button id="simic" class="manaColor guild" aria-label="Simic"></button>
         </div>
         <div id="menuIcons">
-            <img src="img/E.png" id="energy" class="icon">
-            <img src="img/P.png" id="poison" class="icon">
-            <img src="img/crown.png" id="crown" class="icon">
-            <img src="img/moon.png" id="moon" class="icon">
+            <button id="energy" class="iconBtn" aria-label="Contador de energia"><img src="img/E.png" class="icon" alt=""></button>
+            <button id="poison" class="iconBtn" aria-label="Contador de veneno"><img src="img/P.png" class="icon" alt=""></button>
+            <button id="crown" class="iconBtn" aria-label="Monarca"><img src="img/crown.png" class="icon" alt=""></button>
+            <button id="moon" class="iconBtn" aria-label="Dia e noite"><img src="img/moon.png" class="icon" alt=""></button>
         </div>
         <div id="resetDiv">
-            <button id="resetCounters" class="btnDecrease">Resetar contadores</button>
+            <button id="resetAll" class="btnDecrease">Resetar tudo</button>
         </div>
     </div>
     <div id="monarch">
-        <img src="img/crown.png" id="monarchImg">
+        <button id="monarchBtn" class="iconBtn" aria-label="Alternar Monarca ativo"><img src="img/crown.png" alt=""></button>
     </div>
-    <img src="img/sun-small.png" id="dayNightImg" alt="Dia">
+    <button id="dayNightBtn" class="iconBtn" aria-label="Alternar dia e noite"><img id="dayNightIcon" src="img/sun-small.png" alt="Dia"></button>
     <div id="lifeCounter">
-        <span id="lifeSpan">20</span><br><br>
-        <button id="lifeDecrease5" class="lifeBtn lifeBtn5 btnDecrease">-5</button>
-        <button id="lifeDecrease1" class="lifeBtn btnDecrease">-1</button>
-        <button id="lifeIncrease1" class="lifeBtn btnIncrease">+1</button>
-        <button id="lifeIncrease5" class="lifeBtn lifeBtn5 btnIncrease">+5</button>
+        <span id="lifeSpan" aria-live="polite">20</span><br><br>
+        <button id="lifeDecrease5" class="lifeBtn lifeBtn5 btnDecrease" aria-label="Diminuir 5 de vida">-5</button>
+        <button id="lifeDecrease1" class="lifeBtn btnDecrease" aria-label="Diminuir 1 de vida">-1</button>
+        <button id="lifeIncrease1" class="lifeBtn btnIncrease" aria-label="Aumentar 1 de vida">+1</button>
+        <button id="lifeIncrease5" class="lifeBtn lifeBtn5 btnIncrease" aria-label="Aumentar 5 de vida">+5</button>
     </div>
     <div id="counters">
         <div id="poisonCounter" class="counter">
-            <img src="img/P.png" id="poisonIcon">
+            <img src="img/P.png" id="poisonIcon" alt="Veneno">
             <span id="poisonSpan">0</span><br>
-            <button id="poisonDecrease" class="counterBtn btnDecrease">-1</button>
-            <button id="poisonIncrease" class="counterBtn btnIncrease">+1</button>
+            <button id="poisonDecrease" class="counterBtn btnDecrease" aria-label="Diminuir veneno">-1</button>
+            <button id="poisonIncrease" class="counterBtn btnIncrease" aria-label="Aumentar veneno">+1</button>
         </div>
         <div id="energyCounter" class="counter">
-            <img src="img/E.png" id="energyIcon" class="icon">
+            <img src="img/E.png" id="energyIcon" class="icon" alt="Energia">
             <span id="energySpan">0</span><br>
-            <button id="energyDecrease" class="counterBtn btnDecrease">-1</button>
-            <button id="energyIncrease" class="counterBtn btnIncrease">+1</button>
+            <button id="energyDecrease" class="counterBtn btnDecrease" aria-label="Diminuir energia">-1</button>
+            <button id="energyIncrease" class="counterBtn btnIncrease" aria-label="Aumentar energia">+1</button>
         </div>
     </div>
 </body>

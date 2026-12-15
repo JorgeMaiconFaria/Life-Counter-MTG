@@ -3,29 +3,62 @@ const LIFE_MIN = -100;
 const LIFE_MAX = 1000;
 const POISON_MAX = 10;
 const MENU_TRANSITION_MS = 300;
+const HOLD_DELAY_MS = 400;
+const HOLD_REPEAT_MS = 100;
 
 const BACKGROUNDS = {
-    branco:   { image: "plains.jpg",    color: "black" },
-    azul:     { image: "island.jpg",    color: "black" },
-    preto:    { image: "swamp.jpg",     color: "black" },
-    vermelho: { image: "mountain.jpg",  color: "black" },
-    verde:    { image: "forest.jpg",    color: "black" },
-    azhorus:  { image: "azhorus.jpg",   color: "black" },
-    boros:    { image: "boros.jpg",     color: "black" },
-    dimir:    { image: "dimir.jpg",     color: "black" },
-    golgari:  { image: "golgari2.jpg",  color: "darkgreen" },
-    gruul:    { image: "gruul.jpg",     color: "black" },
-    izzit:    { image: "izzit.jpg",     color: "black" },
-    simic:    { image: "simic.jpg",     color: "black" },
-    selesnya: { image: "selesnya.jpg",  color: "lightgreen" },
-    rakdos:   { image: "rakdos.jpg",    color: "darkred" },
-    orzhov:   { image: "orzhov1.jpg",   color: "black" },
+    branco:   { image: "plains.webp",    color: "black" },
+    azul:     { image: "island.webp",    color: "black" },
+    preto:    { image: "swamp.webp",     color: "black" },
+    vermelho: { image: "mountain.webp",  color: "black" },
+    verde:    { image: "forest.webp",    color: "black" },
+    azorius:  { image: "azorius.webp",   color: "black" },
+    boros:    { image: "boros.webp",     color: "black" },
+    dimir:    { image: "dimir.webp",     color: "black" },
+    golgari:  { image: "golgari2.webp",  color: "darkgreen" },
+    gruul:    { image: "gruul.webp",     color: "black" },
+    izzet:    { image: "izzet.webp",     color: "black" },
+    simic:    { image: "simic.webp",     color: "black" },
+    selesnya: { image: "selesnya.webp",  color: "lightgreen" },
+    rakdos:   { image: "rakdos.webp",    color: "darkred" },
+    orzhov:   { image: "orzhov1.webp",   color: "black" },
 };
 
 const $ = (id) => document.getElementById(id);
 
-function on(id, handler, event = "mousedown") {
-    $(id).addEventListener(event, handler);
+function isKeyboardClick(event) {
+    return event.detail === 0;
+}
+
+function on(id, handler, event = "pointerdown") {
+    const element = $(id);
+    element.addEventListener(event, handler);
+    if (event === "pointerdown") {
+        element.addEventListener("click", (e) => isKeyboardClick(e) && handler(e));
+    }
+}
+
+let holdDelayTimer;
+let holdRepeatTimer;
+
+function stopHold() {
+    clearTimeout(holdDelayTimer);
+    clearInterval(holdRepeatTimer);
+}
+
+function onHold(id, action) {
+    const element = $(id);
+    element.addEventListener("pointerdown", () => {
+        stopHold();
+        action();
+        holdDelayTimer = setTimeout(() => {
+            holdRepeatTimer = setInterval(action, HOLD_REPEAT_MS);
+        }, HOLD_DELAY_MS);
+    });
+    ["pointerup", "pointercancel", "pointerleave"].forEach((event) =>
+        element.addEventListener(event, stopHold)
+    );
+    element.addEventListener("click", (e) => isKeyboardClick(e) && action());
 }
 
 function toggleShow(id) {
@@ -61,24 +94,32 @@ function changePoison(delta) {
     render("poison");
 }
 
-function resetCounters() {
+function setDayNight(isDay) {
+    const icon = $("dayNightIcon");
+    state.isDay = isDay;
+    icon.src = isDay ? "img/sun-small.png" : "img/moon.png";
+    icon.alt = isDay ? "Dia" : "Noite";
+}
+
+function toggleDayNight() {
+    setDayNight(!state.isDay);
+}
+
+function toggleMonarchActive() {
+    $("monarchBtn").classList.toggle("inactive");
+}
+
+function resetAll() {
     state.life = INITIAL_LIFE;
     state.poison = 0;
     state.energy = 0;
     ["life", "poison", "energy"].forEach(render);
-}
 
-function toggleDayNight() {
-    const img = $("dayNightImg");
-    state.isDay = !state.isDay;
-    img.src = state.isDay ? "img/sun-small.png" : "img/moon.png";
-    img.alt = state.isDay ? "Dia" : "Noite";
-}
-
-function toggleMonarchActive() {
-    const monarch = $("monarchImg");
-    const isVisible = monarch.classList.contains("show");
-    monarch.style.opacity = isVisible && monarch.style.opacity != 0.2 ? 0.2 : 1;
+    ["poisonCounter", "energyCounter", "monarchBtn", "dayNightBtn"].forEach((id) =>
+        $(id).classList.remove("show")
+    );
+    $("monarchBtn").classList.remove("inactive");
+    setDayNight(true);
 }
 
 let menuHideTimer;
@@ -87,12 +128,14 @@ function openMenu() {
     const menu = $("menu");
     clearTimeout(menuHideTimer);
     menu.style.display = "block";
+    $("menuBTN").setAttribute("aria-expanded", "true");
     setTimeout(() => menu.classList.add("show"));
 }
 
 function closeMenu() {
     const menu = $("menu");
     menu.classList.remove("show");
+    $("menuBTN").setAttribute("aria-expanded", "false");
     menuHideTimer = setTimeout(() => (menu.style.display = "none"), MENU_TRANSITION_MS);
 }
 
@@ -112,23 +155,23 @@ function changeBackground(id) {
     $("lifeSpan").style.color = color;
 }
 
-on("lifeIncrease1", () => changeLife(1));
-on("lifeIncrease5", () => changeLife(5));
-on("lifeDecrease1", () => changeLife(-1));
-on("lifeDecrease5", () => changeLife(-5));
+onHold("lifeIncrease1", () => changeLife(1));
+onHold("lifeIncrease5", () => changeLife(5));
+onHold("lifeDecrease1", () => changeLife(-1));
+onHold("lifeDecrease5", () => changeLife(-5));
 
-on("energyIncrease", () => changeEnergy(1));
-on("energyDecrease", () => changeEnergy(-1));
-on("poisonIncrease", () => changePoison(1));
-on("poisonDecrease", () => changePoison(-1));
+onHold("energyIncrease", () => changeEnergy(1));
+onHold("energyDecrease", () => changeEnergy(-1));
+onHold("poisonIncrease", () => changePoison(1));
+onHold("poisonDecrease", () => changePoison(-1));
 
 on("menuBTN", toggleMenu, "click");
-document.addEventListener("mousedown", closeMenuOnOutsideClick);
-on("resetCounters", resetCounters);
-on("moon", () => toggleShow("dayNightImg"));
-on("dayNightImg", toggleDayNight);
-on("crown", () => toggleShow("monarchImg"));
-on("monarchImg", toggleMonarchActive);
+document.addEventListener("pointerdown", closeMenuOnOutsideClick);
+on("resetAll", resetAll);
+on("moon", () => toggleShow("dayNightBtn"));
+on("dayNightBtn", toggleDayNight);
+on("crown", () => toggleShow("monarchBtn"));
+on("monarchBtn", toggleMonarchActive);
 on("energy", () => toggleShow("energyCounter"));
 on("poison", () => toggleShow("poisonCounter"));
 

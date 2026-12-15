@@ -6,10 +6,12 @@
     --green: rgb(0, 115, 62);
     --decrease: rgba(255, 14, 14, 0.5);
     --increase: rgba(1, 148, 89, 0.6);
+    --monarch-offset: 4rem;
+    --life-offset: 7rem;
 }
 
 body {
-    background-image: url(../img/forest.jpg);
+    background-image: url(../img/forest.webp);
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
@@ -17,6 +19,13 @@ body {
     position: relative;
     z-index: 1;
     box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+button {
+    touch-action: manipulation;
 }
 
 #menuBTN {
@@ -50,7 +59,7 @@ body {
     text-align: center;
 }
 
-#colors {
+#colors, #guildas {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -81,14 +90,14 @@ body {
     background-image: linear-gradient(-45deg, transparent 50%, var(--corner) 50%);
 }
 
-#azhorus { --base: var(--blue); --corner: var(--white); }
+#azorius { --base: var(--blue); --corner: var(--white); }
 #dimir { --base: var(--black); --corner: var(--blue); }
 #rakdos { --base: var(--red); --corner: var(--black); }
 #gruul { --base: var(--green); --corner: var(--red); }
 #selesnya { --base: var(--white); --corner: var(--green); }
 #orzhov { --base: var(--black); --corner: var(--white); }
 #boros { --base: var(--red); --corner: var(--white); }
-#izzit { --base: var(--blue); --corner: var(--red); }
+#izzet { --base: var(--blue); --corner: var(--red); }
 #simic { --base: var(--green); --corner: var(--blue); }
 #golgari { --base: var(--black); --corner: var(--green); }
 
@@ -101,12 +110,22 @@ body {
     margin: 0.9rem 0 0 0;
 }
 
+.iconBtn {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.iconBtn img {
+    display: block;
+}
+
 .icon {
     height: 4rem;
     width: 4rem;
 }
 
-#poison, #poisonIcon {
+#poison .icon, #poisonIcon {
     height: 5rem;
     width: 2.8rem;
 }
@@ -117,7 +136,7 @@ body {
     margin-top: 0.5rem;
 }
 
-#resetCounters {
+#resetAll {
     border-radius: 20%;
     padding: 0.5rem 1rem;
 }
@@ -128,19 +147,18 @@ body {
     align-items: center;
 }
 
-#monarchImg {
+#monarchBtn {
     display: none;
     width: 7.6rem;
     height: 6rem;
     position: absolute;
-    margin-top: 4rem;
-    margin-left: 50%;
-    margin-right: 50%;
-    opacity: 1;
+    margin-top: var(--monarch-offset);
+    left: 50%;
+    transform: translateX(-50%);
     filter: drop-shadow(0 0 0.75rem rgb(255, 217, 0));
 }
 
-#dayNightImg {
+#dayNightBtn {
     display: none;
     position: absolute;
     top: 0.5rem;
@@ -149,13 +167,22 @@ body {
     height: 4rem;
 }
 
-#monarchImg.show, #dayNightImg.show {
+#monarchBtn.show, #dayNightBtn.show {
     display: block;
+}
+
+#monarchBtn.inactive {
+    opacity: 0.2;
+}
+
+#monarchBtn img, #dayNightBtn img {
+    width: 100%;
+    height: 100%;
 }
 
 #lifeCounter {
     text-align: center;
-    margin-top: 7rem;
+    margin-top: var(--life-offset);
     mix-blend-mode: darken;
 }
 
