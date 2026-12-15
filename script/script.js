@@ -1,6 +1,8 @@
+const INITIAL_LIFE = 20;
 const LIFE_MIN = -100;
 const LIFE_MAX = 1000;
 const POISON_MAX = 10;
+const MENU_TRANSITION_MS = 300;
 
 const BACKGROUNDS = {
     branco:   { image: "plains.jpg",    color: "black" },
@@ -31,9 +33,10 @@ function toggleShow(id) {
 }
 
 const state = {
-    life: 20,
+    life: INITIAL_LIFE,
     poison: 0,
     energy: 0,
+    isDay: true,
 };
 
 function render(key) {
@@ -41,9 +44,7 @@ function render(key) {
 }
 
 function changeLife(delta) {
-    const canChange = delta > 0 ? state.life < LIFE_MAX : state.life > LIFE_MIN;
-    if (!canChange) return;
-    state.life += delta;
+    state.life = Math.min(LIFE_MAX, Math.max(LIFE_MIN, state.life + delta));
     render("life");
 }
 
@@ -60,21 +61,49 @@ function changePoison(delta) {
     render("poison");
 }
 
+function resetCounters() {
+    state.life = INITIAL_LIFE;
+    state.poison = 0;
+    state.energy = 0;
+    ["life", "poison", "energy"].forEach(render);
+}
+
+function toggleDayNight() {
+    const img = $("dayNightImg");
+    state.isDay = !state.isDay;
+    img.src = state.isDay ? "img/sun-small.png" : "img/moon.png";
+    img.alt = state.isDay ? "Dia" : "Noite";
+}
+
 function toggleMonarchActive() {
     const monarch = $("monarchImg");
     const isVisible = monarch.classList.contains("show");
     monarch.style.opacity = isVisible && monarch.style.opacity != 0.2 ? 0.2 : 1;
 }
 
-function toggleMenu() {
+let menuHideTimer;
+
+function openMenu() {
     const menu = $("menu");
-    if (!menu.classList.contains("show")) {
-        menu.style.display = "block";
-        setTimeout(() => menu.classList.add("show"));
-    } else {
-        menu.classList.remove("show");
-        setTimeout(() => (menu.style.display = "none"), 100);
-    }
+    clearTimeout(menuHideTimer);
+    menu.style.display = "block";
+    setTimeout(() => menu.classList.add("show"));
+}
+
+function closeMenu() {
+    const menu = $("menu");
+    menu.classList.remove("show");
+    menuHideTimer = setTimeout(() => (menu.style.display = "none"), MENU_TRANSITION_MS);
+}
+
+function toggleMenu() {
+    $("menu").classList.contains("show") ? closeMenu() : openMenu();
+}
+
+function closeMenuOnOutsideClick(event) {
+    const isMenuOpen = $("menu").classList.contains("show");
+    const isInsideMenu = event.target.closest("#menu, #menuBTN");
+    if (isMenuOpen && !isInsideMenu) closeMenu();
 }
 
 function changeBackground(id) {
@@ -94,6 +123,10 @@ on("poisonIncrease", () => changePoison(1));
 on("poisonDecrease", () => changePoison(-1));
 
 on("menuBTN", toggleMenu, "click");
+document.addEventListener("mousedown", closeMenuOnOutsideClick);
+on("resetCounters", resetCounters);
+on("moon", () => toggleShow("dayNightImg"));
+on("dayNightImg", toggleDayNight);
 on("crown", () => toggleShow("monarchImg"));
 on("monarchImg", toggleMonarchActive);
 on("energy", () => toggleShow("energyCounter"));

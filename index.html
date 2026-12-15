@@ -12,56 +12,60 @@
 <body>
     <button id="menuBTN"><i class="fa fa-bars"></i></button>
     <div id="menu">
-        <h2 id="tituloCores">Cores</h2>
-        <div id="colors">            
+        <h2 class="menuTitle">Cores</h2>
+        <div id="colors">
             <button id="branco" class="manaColor"></button>
             <button id="azul" class="manaColor"></button>
             <button id="preto" class="manaColor"></button>
             <button id="vermelho" class="manaColor"></button>
-            <button id="verde" class="manaColor"></button><br>
+            <button id="verde" class="manaColor"></button>
         </div>
-        <h2 id="tituloGuildas">Guildas</h2>
+        <h2 class="menuTitle">Guildas</h2>
         <div id="guildas">
-            <button id="azhorus" class="manaColor"></button>
-            <button id="dimir" class="manaColor"></button>
-            <button id="rakdos" class="manaColor"></button>
-            <button id="gruul" class="manaColor"></button>
-            <button id="golgari" class="manaColor"></button>
-            <button id="selesnya" class="manaColor"></button>
-            <button id="orzhov" class="manaColor"></button>
-            <button id="boros" class="manaColor"></button>
-            <button id="izzit" class="manaColor"></button>
-            <button id="simic" class="manaColor"></button>
+            <button id="azhorus" class="manaColor guild"></button>
+            <button id="dimir" class="manaColor guild"></button>
+            <button id="rakdos" class="manaColor guild"></button>
+            <button id="gruul" class="manaColor guild"></button>
+            <button id="golgari" class="manaColor guild"></button>
+            <button id="selesnya" class="manaColor guild"></button>
+            <button id="orzhov" class="manaColor guild"></button>
+            <button id="boros" class="manaColor guild"></button>
+            <button id="izzit" class="manaColor guild"></button>
+            <button id="simic" class="manaColor guild"></button>
         </div>
-        <div id="poisonEnergy">
-            <img src="img/E.png" id="energy"> 
-            <img src="img/P.png" id="poison"> 
-            <img src="img/crown.png" id="crown"> 
-            <img src="img/moon.png" id="moon"> 
+        <div id="menuIcons">
+            <img src="img/E.png" id="energy" class="icon">
+            <img src="img/P.png" id="poison" class="icon">
+            <img src="img/crown.png" id="crown" class="icon">
+            <img src="img/moon.png" id="moon" class="icon">
+        </div>
+        <div id="resetDiv">
+            <button id="resetCounters" class="btnDecrease">Resetar contadores</button>
         </div>
     </div>
-    <div id="monarch">       
+    <div id="monarch">
         <img src="img/crown.png" id="monarchImg">
     </div>
-    <div id="lifeCounter">       
+    <img src="img/sun-small.png" id="dayNightImg" alt="Dia">
+    <div id="lifeCounter">
         <span id="lifeSpan">20</span><br><br>
-        <button id="lifeDecrease5">-5</button>
-        <button id="lifeDecrease1">-1</button>
-        <button id="lifeIncrease1">+1</button>
-        <button id="lifeIncrease5">+5</button>
+        <button id="lifeDecrease5" class="lifeBtn lifeBtn5 btnDecrease">-5</button>
+        <button id="lifeDecrease1" class="lifeBtn btnDecrease">-1</button>
+        <button id="lifeIncrease1" class="lifeBtn btnIncrease">+1</button>
+        <button id="lifeIncrease5" class="lifeBtn lifeBtn5 btnIncrease">+5</button>
     </div>
-    <div id="poisonEnergyDiv">
-        <div id="poisonCounter">
+    <div id="counters">
+        <div id="poisonCounter" class="counter">
             <img src="img/P.png" id="poisonIcon">
             <span id="poisonSpan">0</span><br>
-            <button id="poisonDecrease">-1</button>
-            <button id="poisonIncrease">+1</button>
-        </div>  
-        <div id="energyCounter">
-            <img src="img/E.png" id="energyIcon">
+            <button id="poisonDecrease" class="counterBtn btnDecrease">-1</button>
+            <button id="poisonIncrease" class="counterBtn btnIncrease">+1</button>
+        </div>
+        <div id="energyCounter" class="counter">
+            <img src="img/E.png" id="energyIcon" class="icon">
             <span id="energySpan">0</span><br>
-            <button id="energyDecrease">-1</button>
-            <button id="energyIncrease">+1</button>
+            <button id="energyDecrease" class="counterBtn btnDecrease">-1</button>
+            <button id="energyIncrease" class="counterBtn btnIncrease">+1</button>
         </div>
     </div>
 </body>
