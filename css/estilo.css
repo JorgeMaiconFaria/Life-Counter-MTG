@@ -87,12 +87,29 @@ button {
 #verde { --mana: var(--green); }
 
 #menuIcons {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem 1rem;
+    justify-items: center;
     align-items: center;
-    justify-content: space-around;
-    margin: 0.9rem 0 0 0;
+    margin: 0.9rem 1rem 0;
+}
+
+#menuIcons .iconBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+}
+
+#menuIcons .icon {
+    object-fit: contain;
+}
+
+#menuIcons #poison .icon {
+    width: 2.5rem;
+    height: 4.5rem;
 }
 
 .iconBtn {
@@ -251,7 +268,7 @@ button {
     display: block;
 }
 
-.counter img {
+.counter img, #monarchBtn img, #dayNightBtn img {
     filter: drop-shadow(0 0 0.15rem white) drop-shadow(0 0 0.4rem white);
 }
 
