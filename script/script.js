@@ -1,8 +1,13 @@
 const INITIAL_LIFE = 20;
+const COMMANDER_LIFE = 40;
 const LIFE_MIN = -100;
 const LIFE_MAX = 1000;
 const POISON_MAX = 10;
+const COMMANDER_DAMAGE_MAX = 21;
 const MENU_TRANSITION_MS = 300;
+const DICE_ROLL_MS = 1000;
+const DICE_TICK_MS = 80;
+const STORAGE_KEY = "lifeCounterState";
 const HOLD_DELAY_MS = 400;
 const HOLD_REPEAT_MS = 100;
 
@@ -22,6 +27,17 @@ const BACKGROUNDS = {
     selesnya: { image: "selesnya.webp",  color: "lightgreen" },
     rakdos:   { image: "rakdos.webp",    color: "darkred" },
     orzhov:   { image: "orzhov1.webp",   color: "black" },
+};
+
+const DICE = {
+    coin: { buttonId: "diceCoin", icon: "img/coin.svg", label: "Moeda", faces: ["Cara", "Coroa"] },
+    d6: { buttonId: "diceD6", icon: "img/d6.svg", label: "d6", faces: [1, 2, 3, 4, 5, 6] },
+    d20: {
+        buttonId: "diceD20",
+        icon: "img/d20.svg",
+        label: "d20",
+        faces: Array.from({ length: 20 }, (_, i) => i + 1),
+    },
 };
 
 const $ = (id) => document.getElementById(id);
@@ -61,65 +77,274 @@ function onHold(id, action) {
     element.addEventListener("click", (e) => isKeyboardClick(e) && action());
 }
 
-function toggleShow(id) {
-    $(id).classList.toggle("show");
+function setMenuButtonActive(buttonId, isActive) {
+    const button = $(buttonId);
+    button.classList.toggle("active", isActive);
+    button.setAttribute("aria-pressed", isActive);
 }
+
+const INDICATORS = {
+    poison: { buttonId: "poison", targetId: "poisonCounter" },
+    energy: { buttonId: "energy", targetId: "energyCounter" },
+    monarch: { buttonId: "crown", targetId: "monarchBtn" },
+    dayNight: { buttonId: "moon", targetId: "dayNightBtn" },
+};
+
+const LIMITS = {
+    life: [LIFE_MIN, LIFE_MAX],
+    poison: [0, POISON_MAX],
+    energy: [0, Infinity],
+    commander: [0, COMMANDER_DAMAGE_MAX],
+};
 
 const state = {
     life: INITIAL_LIFE,
     poison: 0,
     energy: 0,
+    commander: 0,
+    commanderMode: false,
     isDay: true,
+    monarchInactive: false,
+    background: "",
+    indicators: {
+        poison: false,
+        energy: false,
+        monarch: false,
+        dayNight: false,
+    },
 };
 
-function render(key) {
+function clamp(value, [min, max]) {
+    return Math.min(max, Math.max(min, value));
+}
+
+function renderCounter(key) {
     $(`${key}Span`).textContent = state[key];
 }
 
+function renderIndicators() {
+    Object.entries(INDICATORS).forEach(([key, { buttonId, targetId }]) => {
+        $(targetId).classList.toggle("show", state.indicators[key]);
+        setMenuButtonActive(buttonId, state.indicators[key]);
+    });
+}
+
+function renderCommanderMode() {
+    $("commanderCounter").classList.toggle("show", state.commanderMode);
+    setMenuButtonActive("commander", state.commanderMode);
+}
+
+function renderDayNight() {
+    const icon = $("dayNightIcon");
+    icon.src = state.isDay ? "img/sun-small.png" : "img/moon.png";
+    icon.alt = state.isDay ? "Dia" : "Noite";
+}
+
+function renderBackground() {
+    if (!state.background) return;
+    const { image, color } = BACKGROUNDS[state.background];
+    document.body.style.backgroundImage = `url(img/${image})`;
+    $("lifeSpan").style.color = color;
+}
+
+function renderAll() {
+    ["life", "poison", "energy", "commander"].forEach(renderCounter);
+    renderIndicators();
+    renderCommanderMode();
+    renderDayNight();
+    $("monarchBtn").classList.toggle("inactive", state.monarchInactive);
+    renderBackground();
+}
+
+function saveState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+        return;
+    }
+}
+
+function mergeSaved(target, saved) {
+    Object.keys(target).forEach((key) => {
+        const defaultValue = target[key];
+        const savedValue = saved?.[key];
+        if (typeof defaultValue === "object") {
+            mergeSaved(defaultValue, savedValue);
+        } else if (typeof savedValue === typeof defaultValue) {
+            target[key] = savedValue;
+        }
+    });
+}
+
+function loadState() {
+    try {
+        mergeSaved(state, JSON.parse(localStorage.getItem(STORAGE_KEY)));
+    } catch {
+        return;
+    }
+    Object.entries(LIMITS).forEach(([key, limits]) => {
+        state[key] = clamp(Math.round(state[key]) || 0, limits);
+    });
+    if (!Object.hasOwn(BACKGROUNDS, state.background)) state.background = "";
+}
+
+function update() {
+    renderAll();
+    saveState();
+}
+
+function toggleIndicator(key) {
+    state.indicators[key] = !state.indicators[key];
+    update();
+}
+
 function changeLife(delta) {
-    state.life = Math.min(LIFE_MAX, Math.max(LIFE_MIN, state.life + delta));
-    render("life");
+    state.life = clamp(state.life + delta, LIMITS.life);
+    update();
 }
 
 function changeEnergy(delta) {
-    if (delta < 0 && state.energy <= 0) return;
-    state.energy += delta;
-    render("energy");
+    state.energy = clamp(state.energy + delta, LIMITS.energy);
+    update();
 }
 
 function changePoison(delta) {
-    if (delta > 0 && state.poison >= POISON_MAX) return;
-    if (delta < 0 && state.poison <= 0) return;
-    state.poison += delta;
-    render("poison");
+    state.poison = clamp(state.poison + delta, LIMITS.poison);
+    update();
 }
 
-function setDayNight(isDay) {
-    const icon = $("dayNightIcon");
-    state.isDay = isDay;
-    icon.src = isDay ? "img/sun-small.png" : "img/moon.png";
-    icon.alt = isDay ? "Dia" : "Noite";
+function changeCommander(delta) {
+    state.commander = clamp(state.commander + delta, LIMITS.commander);
+    update();
 }
 
 function toggleDayNight() {
-    setDayNight(!state.isDay);
+    state.isDay = !state.isDay;
+    update();
 }
 
 function toggleMonarchActive() {
-    $("monarchBtn").classList.toggle("inactive");
+    state.monarchInactive = !state.monarchInactive;
+    update();
+}
+
+function startingLife() {
+    return state.commanderMode ? COMMANDER_LIFE : INITIAL_LIFE;
+}
+
+function toggleCommanderMode() {
+    state.commanderMode = !state.commanderMode;
+    state.life = startingLife();
+    state.commander = 0;
+    update();
+}
+
+function changeBackground(id) {
+    state.background = id;
+    update();
 }
 
 function resetAll() {
-    state.life = INITIAL_LIFE;
+    state.life = startingLife();
     state.poison = 0;
     state.energy = 0;
-    ["life", "poison", "energy"].forEach(render);
+    state.commander = 0;
+    state.isDay = true;
+    state.monarchInactive = false;
+    Object.keys(state.indicators).forEach((key) => (state.indicators[key] = false));
+    update();
+}
+let selectedDie = null;
+let diceTickTimer;
+let diceEndTimer;
 
-    ["poisonCounter", "energyCounter", "monarchBtn", "dayNightBtn"].forEach((id) =>
-        $(id).classList.remove("show")
+function randomInt(max) {
+    const limit = Math.floor(2 ** 32 / max) * max;
+    const buffer = new Uint32Array(1);
+    do {
+        crypto.getRandomValues(buffer);
+    } while (buffer[0] >= limit);
+    return buffer[0] % max;
+}
+
+function randomFace(faces) {
+    return faces[randomInt(faces.length)];
+}
+
+function stopDiceTimers() {
+    clearInterval(diceTickTimer);
+    clearTimeout(diceEndTimer);
+}
+
+function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function rollDice() {
+    const stage = $("diceStage");
+    if (!selectedDie || stage.classList.contains("rolling")) return;
+
+    const { faces, label } = DICE[selectedDie];
+    const result = randomFace(faces);
+
+    const finish = () => {
+        stopDiceTimers();
+        stage.classList.remove("rolling");
+        $("diceResult").textContent = result;
+        $("diceAnnounce").textContent = `${label}: ${result}`;
+    };
+
+    if (prefersReducedMotion()) {
+        finish();
+        return;
+    }
+
+    stage.classList.add("rolling");
+    diceTickTimer = setInterval(() => {
+        $("diceResult").textContent = randomFace(faces);
+    }, DICE_TICK_MS);
+    diceEndTimer = setTimeout(finish, DICE_ROLL_MS);
+}
+
+function selectDie(die) {
+    const stage = $("diceStage");
+    const icon = $("diceIcon");
+    stopDiceTimers();
+    stage.classList.remove("rolling");
+
+    selectedDie = die;
+    Object.entries(DICE).forEach(([name, { buttonId }]) =>
+        setMenuButtonActive(buttonId, name === die)
     );
-    $("monarchBtn").classList.remove("inactive");
-    setDayNight(true);
+
+    stage.dataset.die = die;
+    icon.src = DICE[die].icon;
+    icon.alt = DICE[die].label;
+    $("diceResult").textContent = "";
+    $("diceHint").hidden = true;
+    stage.hidden = false;
+    rollDice();
+}
+
+function openDiceModal() {
+    $("diceModal").classList.add("show");
+    $("diceCoin").focus();
+}
+
+function closeDiceModal() {
+    stopDiceTimers();
+    selectedDie = null;
+    $("diceModal").classList.remove("show");
+    $("diceStage").classList.remove("rolling");
+    $("diceStage").hidden = true;
+    $("diceHint").hidden = false;
+    $("diceResult").textContent = "";
+    $("diceAnnounce").textContent = "";
+    Object.values(DICE).forEach(({ buttonId }) => setMenuButtonActive(buttonId, false));
+}
+
+function closeDiceModalOnOutsideClick(event) {
+    if (event.target === event.currentTarget) closeDiceModal();
 }
 
 let menuHideTimer;
@@ -149,12 +374,6 @@ function closeMenuOnOutsideClick(event) {
     if (isMenuOpen && !isInsideMenu) closeMenu();
 }
 
-function changeBackground(id) {
-    const { image, color } = BACKGROUNDS[id];
-    document.body.style.backgroundImage = `url(img/${image})`;
-    $("lifeSpan").style.color = color;
-}
-
 onHold("lifeIncrease1", () => changeLife(1));
 onHold("lifeIncrease5", () => changeLife(5));
 onHold("lifeDecrease1", () => changeLife(-1));
@@ -164,15 +383,32 @@ onHold("energyIncrease", () => changeEnergy(1));
 onHold("energyDecrease", () => changeEnergy(-1));
 onHold("poisonIncrease", () => changePoison(1));
 onHold("poisonDecrease", () => changePoison(-1));
+onHold("commanderIncrease", () => changeCommander(1));
+onHold("commanderDecrease", () => changeCommander(-1));
 
 on("menuBTN", toggleMenu, "click");
 document.addEventListener("pointerdown", closeMenuOnOutsideClick);
 on("resetAll", resetAll);
-on("moon", () => toggleShow("dayNightBtn"));
+on("dice", () => {
+    closeMenu();
+    openDiceModal();
+});
+on("diceCoin", () => selectDie("coin"));
+on("diceD6", () => selectDie("d6"));
+on("diceD20", () => selectDie("d20"));
+on("diceStage", rollDice);
+on("diceClose", closeDiceModal);
+$("diceModal").addEventListener("pointerdown", closeDiceModalOnOutsideClick);
+document.addEventListener("keydown", (event) => event.key === "Escape" && closeDiceModal());
+on("moon", () => toggleIndicator("dayNight"));
 on("dayNightBtn", toggleDayNight);
-on("crown", () => toggleShow("monarchBtn"));
+on("crown", () => toggleIndicator("monarch"));
 on("monarchBtn", toggleMonarchActive);
-on("energy", () => toggleShow("energyCounter"));
-on("poison", () => toggleShow("poisonCounter"));
+on("energy", () => toggleIndicator("energy"));
+on("poison", () => toggleIndicator("poison"));
+on("commander", toggleCommanderMode);
 
 Object.keys(BACKGROUNDS).forEach((id) => on(id, () => changeBackground(id)));
+
+loadState();
+renderAll();

@@ -41,7 +41,8 @@ button {
 #menu {
     box-sizing: border-box;
     display: none;
-    height: 70%;
+    height: auto;
+    padding-bottom: 1rem;
     width: 100%;
     background-color: #ccc;
     border-radius: 10%;
@@ -114,6 +115,10 @@ button {
     background: none;
     border: none;
     padding: 0;
+}
+
+.iconBtn.active {
+    filter: drop-shadow(0 0 0.75rem rgb(255, 217, 0));
 }
 
 .iconBtn img {
@@ -225,17 +230,130 @@ button {
 .counter {
     font-size: 200%;
     margin-top: 10%;
-    width: 100%;
+    width: 50%;
     text-align: center;
-    opacity: 0;
+    display: none;
 }
 
 .counter.show {
-    opacity: 1;
+    display: block;
 }
 
 .counterBtn {
     border-radius: 20%;
     height: 2.2rem;
     width: 2.8rem;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.modalOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modalOverlay.show {
+    display: flex;
+}
+
+.modalBox {
+    position: relative;
+    box-sizing: border-box;
+    width: min(90vw, 20rem);
+    padding: 2.5rem 1rem 1.5rem;
+    background-color: #ccc;
+    border-radius: 1.5rem;
+    text-align: center;
+}
+
+.modalClose {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.6rem;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+#diceOptions {
+    display: flex;
+    justify-content: space-around;
+}
+
+#diceHint {
+    margin: 2rem 0 1rem;
+}
+
+#diceStage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 1.5rem;
+    perspective: 600px;
+}
+
+#diceStage[hidden] {
+    display: none;
+}
+
+#diceStage img {
+    width: 9rem;
+    height: 9rem;
+}
+
+#diceResult {
+    margin-top: 0.5rem;
+    min-height: 1.2em;
+    font-size: 300%;
+    font-weight: bolder;
+}
+
+#diceStage.rolling[data-die="coin"] img {
+    animation: coinFlip 1s ease-out;
+}
+
+#diceStage.rolling[data-die="d6"] img {
+    animation: diceShake 0.25s linear infinite;
+}
+
+#diceStage.rolling[data-die="d20"] img {
+    animation: diceSpin 0.5s linear infinite;
+}
+
+@keyframes coinFlip {
+    from { transform: rotateY(0); }
+    to { transform: rotateY(1440deg); }
+}
+
+@keyframes diceShake {
+    0% { transform: translate(0, 0) rotate(0); }
+    25% { transform: translate(-6px, 4px) rotate(-12deg); }
+    50% { transform: translate(5px, -5px) rotate(10deg); }
+    75% { transform: translate(-4px, -3px) rotate(-8deg); }
+    100% { transform: translate(0, 0) rotate(0); }
+}
+
+@keyframes diceSpin {
+    from { transform: rotate(0); }
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #diceStage.rolling img {
+        animation: none;
+    }
 }

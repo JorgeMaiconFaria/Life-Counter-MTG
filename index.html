@@ -39,10 +39,12 @@
             <button id="simic" class="manaColor guild" aria-label="Simic"></button>
         </div>
         <div id="menuIcons">
-            <button id="energy" class="iconBtn" aria-label="Contador de energia"><img src="img/E.png" class="icon" alt=""></button>
-            <button id="poison" class="iconBtn" aria-label="Contador de veneno"><img src="img/P.png" class="icon" alt=""></button>
-            <button id="crown" class="iconBtn" aria-label="Monarca"><img src="img/crown.png" class="icon" alt=""></button>
-            <button id="moon" class="iconBtn" aria-label="Dia e noite"><img src="img/moon.png" class="icon" alt=""></button>
+            <button id="energy" class="iconBtn" aria-pressed="false" aria-label="Contador de energia"><img src="img/E.png" class="icon" alt=""></button>
+            <button id="poison" class="iconBtn" aria-pressed="false" aria-label="Contador de veneno"><img src="img/P.png" class="icon" alt=""></button>
+            <button id="crown" class="iconBtn" aria-pressed="false" aria-label="Monarca"><img src="img/crown.png" class="icon" alt=""></button>
+            <button id="commander" class="iconBtn" aria-label="Modo comandante" aria-pressed="false"><img src="img/commander.svg" class="icon" alt=""></button>
+            <button id="moon" class="iconBtn" aria-pressed="false" aria-label="Dia e noite"><img src="img/moon.png" class="icon" alt=""></button>
+            <button id="dice" class="iconBtn" aria-label="Moeda e dados"><img src="img/d6.svg" class="icon" alt=""></button>
         </div>
         <div id="resetDiv">
             <button id="resetAll" class="btnDecrease">Resetar tudo</button>
@@ -66,11 +68,33 @@
             <button id="poisonDecrease" class="counterBtn btnDecrease" aria-label="Diminuir veneno">-1</button>
             <button id="poisonIncrease" class="counterBtn btnIncrease" aria-label="Aumentar veneno">+1</button>
         </div>
+        <div id="commanderCounter" class="counter">
+            <img src="img/commander.svg" id="commanderIcon" class="icon" alt="Dano de comandante">
+            <span id="commanderSpan">0</span><br>
+            <button id="commanderDecrease" class="counterBtn btnDecrease" aria-label="Diminuir dano de comandante">-1</button>
+            <button id="commanderIncrease" class="counterBtn btnIncrease" aria-label="Aumentar dano de comandante">+1</button>
+        </div>
         <div id="energyCounter" class="counter">
             <img src="img/E.png" id="energyIcon" class="icon" alt="Energia">
             <span id="energySpan">0</span><br>
             <button id="energyDecrease" class="counterBtn btnDecrease" aria-label="Diminuir energia">-1</button>
             <button id="energyIncrease" class="counterBtn btnIncrease" aria-label="Aumentar energia">+1</button>
+        </div>
+    </div>
+    <div id="diceModal" class="modalOverlay" role="dialog" aria-modal="true" aria-label="Moeda e dados">
+        <div class="modalBox">
+            <button id="diceClose" class="modalClose" aria-label="Fechar">&times;</button>
+            <div id="diceOptions">
+                <button id="diceCoin" class="iconBtn" aria-label="Moeda" aria-pressed="false"><img src="img/coin.svg" class="icon" alt=""></button>
+                <button id="diceD6" class="iconBtn" aria-label="Dado de 6 lados" aria-pressed="false"><img src="img/d6.svg" class="icon" alt=""></button>
+                <button id="diceD20" class="iconBtn" aria-label="Dado de 20 lados" aria-pressed="false"><img src="img/d20.svg" class="icon" alt=""></button>
+            </div>
+            <p id="diceHint">Escolha moeda, d6 ou d20</p>
+            <button id="diceStage" class="iconBtn" aria-label="Rolar novamente" hidden>
+                <img id="diceIcon" src="" alt="">
+                <span id="diceResult"></span>
+            </button>
+            <span id="diceAnnounce" class="srOnly" aria-live="polite"></span>
         </div>
     </div>
 </body>
