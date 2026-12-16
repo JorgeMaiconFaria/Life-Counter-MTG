@@ -60,7 +60,7 @@ button {
     text-align: center;
 }
 
-#colors, #guildas {
+#colors {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -86,22 +86,6 @@ button {
 #vermelho { --mana: var(--red); }
 #verde { --mana: var(--green); }
 
-.guild {
-    background-color: var(--base);
-    background-image: linear-gradient(-45deg, transparent 50%, var(--corner) 50%);
-}
-
-#azorius { --base: var(--blue); --corner: var(--white); }
-#dimir { --base: var(--black); --corner: var(--blue); }
-#rakdos { --base: var(--red); --corner: var(--black); }
-#gruul { --base: var(--green); --corner: var(--red); }
-#selesnya { --base: var(--white); --corner: var(--green); }
-#orzhov { --base: var(--black); --corner: var(--white); }
-#boros { --base: var(--red); --corner: var(--white); }
-#izzet { --base: var(--blue); --corner: var(--red); }
-#simic { --base: var(--green); --corner: var(--blue); }
-#golgari { --base: var(--black); --corner: var(--green); }
-
 #menuIcons {
     display: flex;
     flex-direction: row;
@@ -119,6 +103,11 @@ button {
 
 .iconBtn.active {
     filter: drop-shadow(0 0 0.75rem rgb(255, 217, 0));
+}
+
+.manaColor.active {
+    filter: drop-shadow(0 0 0.3rem rgb(255, 190, 0)) drop-shadow(0 0 0.6rem rgb(255, 190, 0))
+        drop-shadow(0 0 1rem rgb(255, 217, 0));
 }
 
 .iconBtn img {

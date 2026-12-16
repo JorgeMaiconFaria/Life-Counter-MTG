@@ -11,22 +11,40 @@ const STORAGE_KEY = "lifeCounterState";
 const HOLD_DELAY_MS = 400;
 const HOLD_REPEAT_MS = 100;
 
-const BACKGROUNDS = {
-    branco:   { image: "plains.webp",    color: "black" },
-    azul:     { image: "island.webp",    color: "black" },
-    preto:    { image: "swamp.webp",     color: "black" },
-    vermelho: { image: "mountain.webp",  color: "black" },
-    verde:    { image: "forest.webp",    color: "black" },
-    azorius:  { image: "azorius.webp",   color: "black" },
-    boros:    { image: "boros.webp",     color: "black" },
-    dimir:    { image: "dimir.webp",     color: "black" },
-    golgari:  { image: "golgari2.webp",  color: "darkgreen" },
-    gruul:    { image: "gruul.webp",     color: "black" },
-    izzet:    { image: "izzet.webp",     color: "black" },
-    simic:    { image: "simic.webp",     color: "black" },
-    selesnya: { image: "selesnya.webp",  color: "lightgreen" },
-    rakdos:   { image: "rakdos.webp",    color: "darkred" },
-    orzhov:   { image: "orzhov1.webp",   color: "black" },
+const COLOR_ORDER = ["W", "U", "B", "R", "G"];
+
+const COLOR_BUTTONS = {
+    branco: "W",
+    azul: "U",
+    preto: "B",
+    vermelho: "R",
+    verde: "G",
+};
+
+const COLOR_VARS = {
+    W: "var(--white)",
+    U: "var(--blue)",
+    B: "var(--black)",
+    R: "var(--red)",
+    G: "var(--green)",
+};
+
+const THEMES = {
+    W: { image: "plains.webp", color: "black" },
+    U: { image: "island.webp", color: "black" },
+    B: { image: "swamp.webp", color: "black" },
+    R: { image: "mountain.webp", color: "black" },
+    G: { image: "forest.webp", color: "black" },
+    WU: { image: "azorius.webp", color: "black" },
+    UB: { image: "dimir.webp", color: "black" },
+    BR: { image: "rakdos.webp", color: "darkred" },
+    RG: { image: "gruul.webp", color: "black" },
+    WG: { image: "selesnya.webp", color: "lightgreen" },
+    WB: { image: "orzhov1.webp", color: "black" },
+    UR: { image: "izzet.webp", color: "black" },
+    BG: { image: "golgari2.webp", color: "darkgreen" },
+    WR: { image: "boros.webp", color: "black" },
+    UG: { image: "simic.webp", color: "black" },
 };
 
 const DICE = {
@@ -105,7 +123,7 @@ const state = {
     commanderMode: false,
     isDay: true,
     monarchInactive: false,
-    background: "",
+    colors: "",
     indicators: {
         poison: false,
         energy: false,
@@ -140,19 +158,32 @@ function renderDayNight() {
     icon.alt = state.isDay ? "Dia" : "Noite";
 }
 
-function renderBackground() {
-    if (!state.background) return;
-    const { image, color } = BACKGROUNDS[state.background];
-    document.body.style.backgroundImage = `url(img/${image})`;
-    $("lifeSpan").style.color = color;
+function renderColorButtons() {
+    Object.entries(COLOR_BUTTONS).forEach(([buttonId, letter]) =>
+        setMenuButtonActive(buttonId, state.colors.includes(letter))
+    );
 }
 
+function renderBackground() {
+    const theme = THEMES[state.colors];
+    const lifeColor = theme?.color ?? "";
+    let background = "";
+    if (theme?.image) {
+        background = `url(img/${theme.image})`;
+    } else if (state.colors) {
+        const stops = [...state.colors].map((letter) => COLOR_VARS[letter]);
+        background = `linear-gradient(160deg, ${stops.join(", ")})`;
+    }
+    document.body.style.backgroundImage = background;
+    $("lifeSpan").style.color = lifeColor;
+}
 function renderAll() {
     ["life", "poison", "energy", "commander"].forEach(renderCounter);
     renderIndicators();
     renderCommanderMode();
     renderDayNight();
     $("monarchBtn").classList.toggle("inactive", state.monarchInactive);
+    renderColorButtons();
     renderBackground();
 }
 
@@ -176,6 +207,10 @@ function mergeSaved(target, saved) {
     });
 }
 
+function normalizeColors(value) {
+    return COLOR_ORDER.filter((letter) => value.includes(letter)).join("");
+}
+
 function loadState() {
     try {
         mergeSaved(state, JSON.parse(localStorage.getItem(STORAGE_KEY)));
@@ -185,7 +220,7 @@ function loadState() {
     Object.entries(LIMITS).forEach(([key, limits]) => {
         state[key] = clamp(Math.round(state[key]) || 0, limits);
     });
-    if (!Object.hasOwn(BACKGROUNDS, state.background)) state.background = "";
+    state.colors = normalizeColors(state.colors);
 }
 
 function update() {
@@ -239,8 +274,10 @@ function toggleCommanderMode() {
     update();
 }
 
-function changeBackground(id) {
-    state.background = id;
+function toggleColor(letter) {
+    const selected = new Set(state.colors);
+    selected.has(letter) ? selected.delete(letter) : selected.add(letter);
+    state.colors = normalizeColors([...selected].join(""));
     update();
 }
 
@@ -408,7 +445,7 @@ on("energy", () => toggleIndicator("energy"));
 on("poison", () => toggleIndicator("poison"));
 on("commander", toggleCommanderMode);
 
-Object.keys(BACKGROUNDS).forEach((id) => on(id, () => changeBackground(id)));
+Object.entries(COLOR_BUTTONS).forEach(([id, letter]) => on(id, () => toggleColor(letter)));
 
 loadState();
 renderAll();
