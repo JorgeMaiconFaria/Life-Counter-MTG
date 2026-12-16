@@ -30,21 +30,31 @@ const COLOR_VARS = {
 };
 
 const THEMES = {
-    W: { image: "plains.webp", color: "black" },
-    U: { image: "island.webp", color: "black" },
-    B: { image: "swamp.webp", color: "black" },
-    R: { image: "mountain.webp", color: "black" },
-    G: { image: "forest.webp", color: "black" },
-    WU: { image: "azorius.webp", color: "black" },
-    UB: { image: "dimir.webp", color: "black" },
-    BR: { image: "rakdos.webp", color: "darkred" },
-    RG: { image: "gruul.webp", color: "black" },
-    WG: { image: "selesnya.webp", color: "lightgreen" },
-    WB: { image: "orzhov1.webp", color: "black" },
-    UR: { image: "izzet.webp", color: "black" },
-    BG: { image: "golgari2.webp", color: "darkgreen" },
-    WR: { image: "boros.webp", color: "black" },
-    UG: { image: "simic.webp", color: "black" },
+    W: { image: "plains.webp" },
+    U: { image: "island.webp" },
+    B: { image: "swamp.webp" },
+    R: { image: "mountain.webp" },
+    G: { image: "forest.webp" },
+    WU: { image: "azorius.webp" },
+    UB: { image: "dimir.webp" },
+    BR: { image: "rakdos.webp" },
+    RG: { image: "gruul.webp" },
+    WG: { image: "selesnya.webp" },
+    WB: { image: "orzhov.webp" },
+    UR: { image: "izzet.webp" },
+    BG: { image: "golgari.webp" },
+    WR: { image: "boros.webp" },
+    UG: { image: "simic.webp" },
+    WUB: { image: "esper.webp" },
+    UBR: { image: "grixis.webp" },
+    BRG: { image: "jund.webp" },
+    WRG: { image: "naya.webp" },
+    WUG: { image: "bant.webp" },
+    WBG: { image: "abzan.webp" },
+    WUR: { image: "jeskai.webp" },
+    UBG: { image: "sultai.webp" },
+    WBR: { image: "mardu.webp" },
+    URG: { image: "temur.webp" },
 };
 
 const DICE = {
@@ -166,7 +176,6 @@ function renderColorButtons() {
 
 function renderBackground() {
     const theme = THEMES[state.colors];
-    const lifeColor = theme?.color ?? "";
     let background = "";
     if (theme?.image) {
         background = `url(img/${theme.image})`;
@@ -175,7 +184,6 @@ function renderBackground() {
         background = `linear-gradient(160deg, ${stops.join(", ")})`;
     }
     document.body.style.backgroundImage = background;
-    $("lifeSpan").style.color = lifeColor;
 }
 function renderAll() {
     ["life", "poison", "energy", "commander"].forEach(renderCounter);

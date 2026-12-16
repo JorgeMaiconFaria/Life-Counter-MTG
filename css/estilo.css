@@ -4,8 +4,8 @@
     --black: rgb(21, 11, 0);
     --red: rgb(211, 32, 42);
     --green: rgb(0, 115, 62);
-    --decrease: rgba(255, 14, 14, 0.5);
-    --increase: rgba(1, 148, 89, 0.6);
+    --decrease: 255, 70, 70;
+    --increase: 40, 200, 120;
     --monarch-offset: 4rem;
     --life-offset: 7rem;
 }
@@ -131,7 +131,7 @@ button {
 }
 
 #resetAll {
-    border-radius: 20%;
+    border-radius: 1rem;
     padding: 0.5rem 1rem;
 }
 
@@ -177,21 +177,44 @@ button {
 #lifeCounter {
     text-align: center;
     margin-top: var(--life-offset);
-    mix-blend-mode: darken;
+}
+
+#lifeSpan, .counter span {
+    color: white;
+    -webkit-text-stroke: 0.025em black;
+    paint-order: stroke fill;
+    text-shadow: 0 0 0.08em black, 0 0 0.16em black;
 }
 
 #lifeSpan {
-    color: black;
     font-size: 600%;
     font-weight: bolder;
 }
 
+.btnDecrease, .btnIncrease {
+    color: white;
+    font-weight: bold;
+    background-color: rgba(var(--btn), 0.35);
+    border: 1.5px solid rgba(var(--btn), 0.85);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.08s, background-color 0.08s;
+}
+
+.btnDecrease:active, .btnIncrease:active {
+    transform: scale(0.94);
+    background-color: rgba(var(--btn), 0.6);
+}
+
 .btnDecrease {
-    background-color: var(--decrease);
+    --btn: var(--decrease);
 }
 
 .btnIncrease {
-    background-color: var(--increase);
+    --btn: var(--increase);
 }
 
 .lifeBtn {
@@ -199,7 +222,7 @@ button {
     height: 4.3rem;
     width: 5.3rem;
     margin: 2rem 0.2rem 0.2rem 0;
-    border-radius: 20%;
+    border-radius: 1rem;
 }
 
 .lifeBtn5 {
@@ -228,8 +251,12 @@ button {
     display: block;
 }
 
+.counter img {
+    filter: drop-shadow(0 0 0.15rem white) drop-shadow(0 0 0.4rem white);
+}
+
 .counterBtn {
-    border-radius: 20%;
+    border-radius: 0.7rem;
     height: 2.2rem;
     width: 2.8rem;
 }
