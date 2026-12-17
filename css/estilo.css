@@ -6,19 +6,24 @@
     --green: rgb(0, 115, 62);
     --decrease: 255, 70, 70;
     --increase: 40, 200, 120;
+    --halo: drop-shadow(0 0 0.15rem white) drop-shadow(0 0 0.4rem white);
+    --glow: drop-shadow(0 0 0.75rem rgb(255, 217, 0));
     --monarch-offset: 4rem;
     --life-offset: 7rem;
 }
 
+[hidden] {
+    display: none !important;
+}
+
+html, body {
+    height: 100%;
+}
+
 body {
-    background-image: url(../img/forest.webp);
-    background-position: center;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    position: relative;
-    z-index: 1;
-    box-sizing: border-box;
+    margin: 0;
+    overflow: hidden;
+    background-color: #111;
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
@@ -28,157 +33,34 @@ button {
     touch-action: manipulation;
 }
 
-#menuBTN {
-    background-color: rgba(255, 255, 255, 0.2);
-    color: black;
-    font-size: 150%;
-    border: none;
-    border-radius: 25%;
-    height: 2.5rem;
-    width: 3.5rem;
-}
-
-#menu {
+#single {
+    position: relative;
     box-sizing: border-box;
-    display: none;
-    height: auto;
-    padding-bottom: 1rem;
-    width: 100%;
-    background-color: #ccc;
-    border-radius: 10%;
-    position: absolute;
-    z-index: 999;
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-#menu.show {
-    opacity: 0.9;
-}
-
-.menuTitle {
-    text-align: center;
-}
-
-#colors {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-}
-
-.manaColor {
-    border-radius: 50%;
-    height: 2.5rem;
-    width: 2.5rem;
-    margin: 0 2% 5% 5%;
-}
-
-#colors .manaColor {
-    background-color: var(--mana);
-    border-color: var(--mana);
-}
-
-#branco { --mana: var(--white); }
-#azul { --mana: var(--blue); }
-#preto { --mana: var(--black); }
-#vermelho { --mana: var(--red); }
-#verde { --mana: var(--green); }
-
-#menuIcons {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.5rem 1rem;
-    justify-items: center;
-    align-items: center;
-    margin: 0.9rem 1rem 0;
-}
-
-#menuIcons .iconBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 4.5rem;
-    height: 4.5rem;
-}
-
-#menuIcons .icon {
-    object-fit: contain;
-}
-
-#menuIcons #poison .icon {
-    width: 2.5rem;
-    height: 4.5rem;
-}
-
-.iconBtn {
-    background: none;
-    border: none;
-    padding: 0;
-}
-
-.iconBtn.active {
-    filter: drop-shadow(0 0 0.75rem rgb(255, 217, 0));
-}
-
-.manaColor.active {
-    filter: drop-shadow(0 0 0.3rem rgb(255, 190, 0)) drop-shadow(0 0 0.6rem rgb(255, 190, 0))
-        drop-shadow(0 0 1rem rgb(255, 217, 0));
-}
-
-.iconBtn img {
-    display: block;
-}
-
-.icon {
-    height: 4rem;
-    width: 4rem;
-}
-
-#poison .icon, #poisonIcon {
-    height: 5rem;
-    width: 2.8rem;
-}
-
-#resetDiv {
-    display: flex;
-    justify-content: center;
-    margin-top: 0.5rem;
-}
-
-#resetAll {
-    border-radius: 1rem;
-    padding: 0.5rem 1rem;
+    height: 100dvh;
+    padding: 3.2rem 0.5rem 1rem;
+    overflow-y: auto;
+    color: white;
+    background: #111 url(../img/minimal/forest.webp) center / cover no-repeat fixed;
 }
 
 #monarch {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 }
 
 #monarchBtn {
     display: none;
+    position: absolute;
+    left: 50%;
     width: 7.6rem;
     height: 6rem;
-    position: absolute;
     margin-top: var(--monarch-offset);
-    left: 50%;
     transform: translateX(-50%);
-    filter: drop-shadow(0 0 0.75rem rgb(255, 217, 0));
+    filter: var(--glow);
 }
 
-#dayNightBtn {
-    display: none;
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-    width: 4rem;
-    height: 4rem;
-}
-
-#monarchBtn.show, #dayNightBtn.show {
+#monarchBtn.show {
     display: block;
 }
 
@@ -186,21 +68,15 @@ button {
     opacity: 0.2;
 }
 
-#monarchBtn img, #dayNightBtn img {
+#monarchBtn img {
     width: 100%;
     height: 100%;
+    filter: var(--halo);
 }
 
 #lifeCounter {
-    text-align: center;
     margin-top: var(--life-offset);
-}
-
-#lifeSpan, .counter span {
-    color: white;
-    -webkit-text-stroke: 0.025em black;
-    paint-order: stroke fill;
-    text-shadow: 0 0 0.08em black, 0 0 0.16em black;
+    text-align: center;
 }
 
 #lifeSpan {
@@ -208,22 +84,182 @@ button {
     font-weight: bolder;
 }
 
+.lifeBtn {
+    width: 5.3rem;
+    height: 4.3rem;
+    margin: 2rem 0.2rem 0.2rem 0;
+    font-size: 150%;
+    border-radius: 1rem;
+}
+
+.lifeBtn5 {
+    width: 4.5rem;
+    height: 3.6rem;
+}
+
+#counters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+}
+
+.counter {
+    display: none;
+    width: 50%;
+    margin-top: 10%;
+    font-size: 200%;
+    text-align: center;
+}
+
+.counter.show {
+    display: block;
+}
+
+.counter img {
+    filter: var(--halo);
+}
+
+#poisonIcon {
+    width: 2.8rem;
+    height: 5rem;
+}
+
+#table {
+    display: grid;
+    grid-template: 1fr 1fr / 1fr;
+    height: 100dvh;
+}
+
+.player {
+    --life-size: clamp(2.5rem, min(26cqw, 24cqh), 7rem);
+    position: relative;
+    container-type: size;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+    padding: 0.5rem;
+    overflow: hidden;
+    color: white;
+    background: #111 url(../img/minimal/forest.webp) center / cover no-repeat;
+}
+
+.player.flipped {
+    transform: rotate(180deg);
+}
+
+body:not([data-players="1"]) .player {
+    padding-top: 1.6rem;
+}
+
+body:not([data-players="1"]) .lifeRow {
+    order: 1;
+}
+
+body:not([data-players="1"]) .fiveRow {
+    order: 2;
+}
+
+body:not([data-players="1"]) .badges {
+    order: 3;
+}
+
+body:not([data-players="1"]) .playerHeader {
+    order: 4;
+}
+
+.outlined {
+    color: white;
+    -webkit-text-stroke: 0.025em black;
+    paint-order: stroke fill;
+    text-shadow: 0 0 0.08em black, 0 0 0.16em black;
+}
+
+.playerHeader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.panelToggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    padding: 0;
+    color: white;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+}
+
+.lifeRow {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0.3rem;
+    max-height: 16rem;
+    min-height: 0;
+    margin: auto 0;
+}
+
+.zoneCrown {
+    position: absolute;
+    bottom: calc(50% + var(--life-size) / 2);
+    left: 50%;
+    width: clamp(3rem, 20cqw, 5.5rem);
+    transform: translateX(-50%);
+    filter: var(--glow);
+}
+
+.zoneCrown img {
+    width: 100%;
+    height: auto;
+    filter: var(--halo);
+}
+
+.zoneCrown.inactive {
+    opacity: 0.2;
+    filter: none;
+}
+
+.life {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    font-size: var(--life-size);
+    font-weight: bolder;
+    line-height: 1;
+}
+
 .btnDecrease, .btnIncrease {
     color: white;
     font-weight: bold;
-    background-color: rgba(var(--btn), 0.35);
+    background-color: rgba(0, 0, 0, 0.45);
+    background-image: linear-gradient(rgba(var(--btn), 0.4), rgba(var(--btn), 0.4));
     border: 1.5px solid rgba(var(--btn), 0.85);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.08s, background-color 0.08s;
+    transition: transform 0.08s;
 }
 
 .btnDecrease:active, .btnIncrease:active {
     transform: scale(0.94);
-    background-color: rgba(var(--btn), 0.6);
+    background-image: linear-gradient(rgba(var(--btn), 0.65), rgba(var(--btn), 0.65));
 }
 
 .btnDecrease {
@@ -234,48 +270,292 @@ button {
     --btn: var(--increase);
 }
 
-.lifeBtn {
-    font-size: 150%;
-    height: 4.3rem;
-    width: 5.3rem;
-    margin: 2rem 0.2rem 0.2rem 0;
+.sideBtn {
+    width: clamp(2.6rem, 24cqw, 5.5rem);
+    font-size: clamp(1.8rem, 12cqw, 3rem);
     border-radius: 1rem;
 }
 
-.lifeBtn5 {
-    height: 3.6rem;
-    width: 4.5rem;
+.fiveRow {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    margin-bottom: 0.3rem;
 }
 
-#counters {
+.fiveBtn {
+    min-width: 3.5rem;
+    height: 2.2rem;
+    font-size: 1rem;
+    border-radius: 0.7rem;
+}
+
+.badges {
     display: flex;
-    flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
+    gap: 0.6rem;
+    min-height: 2.4rem;
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.badge img {
+    width: auto;
+    height: 2rem;
+    filter: var(--halo);
+}
+
+.panel {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
     box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 0.3rem;
+    padding: 2.4rem 1rem 0.8rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+    background: rgba(0, 0, 0, 0.85);
 }
 
-.counter {
-    font-size: 200%;
-    margin-top: 10%;
-    width: 50%;
+.panel .modalClose {
+    top: 0.1rem;
+    right: 0.5rem;
+    color: white;
+}
+
+.panelColors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+.panelColors .manaColor {
+    width: clamp(2.2rem, 12cqh, 3.4rem);
+    height: clamp(2.2rem, 12cqh, 3.4rem);
+    margin: 0;
+}
+
+.panelRow {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    max-height: 5.5rem;
+}
+
+.rowHead {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+.rowHead img {
+    width: auto;
+    height: clamp(1.8rem, 11cqh, 3.2rem);
+    filter: var(--halo);
+}
+
+.rowLabel {
+    overflow: hidden;
+    font-size: clamp(1rem, 5cqw, 1.5rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.value {
+    min-width: 2ch;
+    font-size: clamp(1.4rem, 8cqh, 2.4rem);
+    font-weight: bold;
     text-align: center;
-    display: none;
-}
-
-.counter.show {
-    display: block;
-}
-
-.counter img, #monarchBtn img, #dayNightBtn img {
-    filter: drop-shadow(0 0 0.15rem white) drop-shadow(0 0 0.4rem white);
 }
 
 .counterBtn {
-    border-radius: 0.7rem;
-    height: 2.2rem;
     width: 2.8rem;
+    height: 2.2rem;
+    border-radius: 0.7rem;
+}
+
+.panel .counterBtn {
+    width: clamp(3rem, 17cqw, 5rem);
+    height: clamp(2.4rem, 12cqh, 3.6rem);
+    font-size: clamp(1rem, 5cqh, 1.5rem);
+    border-radius: 0.9rem;
+}
+.manaColor {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: var(--mana);
+    border-color: var(--mana);
+}
+
+[data-color="W"] { --mana: var(--white); }
+[data-color="U"] { --mana: var(--blue); }
+[data-color="B"] { --mana: var(--black); }
+[data-color="R"] { --mana: var(--red); }
+[data-color="G"] { --mana: var(--green); }
+
+#menuBTN {
+    position: fixed;
+    z-index: 100;
+    top: 0.5rem;
+    left: 0.5rem;
+    width: 3.5rem;
+    height: 2.5rem;
+    font-size: 150%;
+    color: black;
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 25%;
+}
+
+body:not([data-players="1"]) #menuBTN {
+    top: 50%;
+    left: 50%;
+    color: white;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transform: translate(-50%, -50%);
+}
+
+#dayNightBtn {
+    display: none;
+    position: fixed;
+    z-index: 100;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 4rem;
+    height: 4rem;
+}
+
+#dayNightBtn.show {
+    display: block;
+}
+
+body:not([data-players="1"]) #dayNightBtn {
+    top: 50%;
+    right: auto;
+    left: calc(50% + 2.4rem);
+    width: 3rem;
+    height: 3rem;
+    transform: translateY(-50%);
+}
+
+#dayNightBtn img {
+    width: 100%;
+    height: 100%;
+    filter: var(--halo);
+}
+
+.iconBtn {
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+.iconBtn img {
+    display: block;
+}
+
+.iconBtn.active {
+    filter: var(--glow);
+}
+
+.manaColor.active {
+    filter: drop-shadow(0 0 0.3rem rgb(255, 190, 0)) drop-shadow(0 0 0.6rem rgb(255, 190, 0))
+        drop-shadow(0 0 1rem rgb(255, 217, 0));
+}
+
+.icon {
+    width: 4rem;
+    height: 4rem;
+    object-fit: contain;
+}
+
+.menuTitle {
+    margin: 0 0 0.8rem;
+    text-align: center;
+}
+
+.singleOnly .menuTitle {
+    margin-top: 1.2rem;
+}
+
+#colors {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 0.8rem;
+}
+
+#playerCountOptions {
+    display: flex;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+.countBtn {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.3rem;
+    font-weight: bold;
+    background: #eee;
+    border: 2px solid #333;
+    border-radius: 50%;
+}
+
+.countBtn.active {
+    filter: var(--glow);
+}
+
+#menuIcons #poison .icon {
+    width: 2.5rem;
+    height: 4.5rem;
+}
+
+#menuIcons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    margin: 1rem 0 0;
+}
+
+#menuIcons .iconBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+}
+
+#resetDiv {
+    display: flex;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+#resetAll {
+    padding: 0.5rem 1rem;
+    border-radius: 1rem;
 }
 
 .srOnly {
@@ -299,6 +579,12 @@ button {
 
 .modalOverlay.show {
     display: flex;
+    animation: fadeIn 0.2s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .modalBox {
@@ -337,10 +623,6 @@ button {
     width: 100%;
     margin-top: 1.5rem;
     perspective: 600px;
-}
-
-#diceStage[hidden] {
-    display: none;
 }
 
 #diceStage img {
