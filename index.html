@@ -5,63 +5,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="img/fav2.png">
     <link rel="stylesheet" href="css/estilo.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
     <script defer src="script/script.js"></script>
     <title>Life Counter</title>
 </head>
-<body>
-    <button id="menuBTN"><i class="fa fa-bars"></i></button>
-    <div id="menu">
-        <h2 id="tituloCores">Cores</h2>
-        <div id="colors">            
-            <button id="branco" class="manaColor"></button>
-            <button id="azul" class="manaColor"></button>
-            <button id="preto" class="manaColor"></button>
-            <button id="vermelho" class="manaColor"></button>
-            <button id="verde" class="manaColor"></button><br>
-        </div>
-        <h2 id="tituloGuildas">Guildas</h2>
-        <div id="guildas">
-            <button id="azhorus" class="manaColor"></button>
-            <button id="dimir" class="manaColor"></button>
-            <button id="rakdos" class="manaColor"></button>
-            <button id="gruul" class="manaColor"></button>
-            <button id="golgari" class="manaColor"></button>
-            <button id="selesnya" class="manaColor"></button>
-            <button id="orzhov" class="manaColor"></button>
-            <button id="boros" class="manaColor"></button>
-            <button id="izzit" class="manaColor"></button>
-            <button id="simic" class="manaColor"></button>
-        </div>
-        <div id="poisonEnergy">
-            <img src="img/E.png" id="energy"> 
-            <img src="img/P.png" id="poison"> 
-            <img src="img/crown.png" id="crown"> 
-            <img src="img/moon.png" id="moon"> 
+<body data-players="1">
+    <div id="app">
+        <section id="single" data-player="0">
+            <div id="monarch">
+                <button id="monarchBtn" class="iconBtn" data-action="monarch-single" aria-label="Alternar Monarca ativo"><img src="img/crown.png" alt=""></button>
+            </div>
+            <div id="lifeCounter">
+                <span id="lifeSpan" class="outlined" aria-live="polite">20</span><br><br>
+                <button class="lifeBtn lifeBtn5 btnDecrease" data-action="life" data-delta="-5" aria-label="Diminuir 5 de vida">-5</button>
+                <button class="lifeBtn btnDecrease" data-action="life" data-delta="-1" aria-label="Diminuir 1 de vida">-1</button>
+                <button class="lifeBtn btnIncrease" data-action="life" data-delta="1" aria-label="Aumentar 1 de vida">+1</button>
+                <button class="lifeBtn lifeBtn5 btnIncrease" data-action="life" data-delta="5" aria-label="Aumentar 5 de vida">+5</button>
+            </div>
+            <div id="counters">
+                <div id="poisonCounter" class="counter">
+                    <img src="img/P.png" id="poisonIcon" alt="Veneno">
+                    <span id="poisonSpan" class="outlined">0</span><br>
+                    <button class="counterBtn btnDecrease" data-action="poison" data-delta="-1" aria-label="Diminuir veneno">-1</button>
+                    <button class="counterBtn btnIncrease" data-action="poison" data-delta="1" aria-label="Aumentar veneno">+1</button>
+                </div>
+                <div id="commanderCounter" class="counter" data-source="1">
+                    <img src="img/commander.svg" class="icon" alt="Dano de comandante">
+                    <span id="commanderSpan" class="outlined">0</span><br>
+                    <button class="counterBtn btnDecrease" data-action="commander" data-delta="-1" aria-label="Diminuir dano de comandante">-1</button>
+                    <button class="counterBtn btnIncrease" data-action="commander" data-delta="1" aria-label="Aumentar dano de comandante">+1</button>
+                </div>
+                <div id="energyCounter" class="counter">
+                    <img src="img/E.png" class="icon" alt="Energia">
+                    <span id="energySpan" class="outlined">0</span><br>
+                    <button class="counterBtn btnDecrease" data-action="energy" data-delta="-1" aria-label="Diminuir energia">-1</button>
+                    <button class="counterBtn btnIncrease" data-action="energy" data-delta="1" aria-label="Aumentar energia">+1</button>
+                </div>
+            </div>
+        </section>
+        <main id="table" hidden></main>
+    </div>
+
+    <button id="menuBTN" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="3" rx="1.5"/>
+            <rect x="2" y="10.5" width="20" height="3" rx="1.5"/>
+            <rect x="2" y="17" width="20" height="3" rx="1.5"/>
+        </svg>
+    </button>
+    <button id="dayNightBtn" class="iconBtn" aria-label="Alternar dia e noite"><img id="dayNightIcon" src="img/sun-small.png" alt="Dia"></button>
+
+    <template id="playerTemplate">
+        <section class="player">
+            <header class="playerHeader">
+                <button class="panelToggle" data-action="panel" aria-label="Opções do jogador" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="1.4rem" height="1.4rem" fill="currentColor" aria-hidden="true">
+                        <circle cx="5" cy="12" r="2.2"/>
+                        <circle cx="12" cy="12" r="2.2"/>
+                        <circle cx="19" cy="12" r="2.2"/>
+                    </svg>
+                </button>
+            </header>
+            <div class="lifeRow">
+                <button class="iconBtn zoneCrown" data-action="monarch-swap" aria-label="Monarca. Tocar para passar ao outro jogador" hidden><img src="img/crown.png" alt=""></button>
+                <button class="sideBtn btnDecrease" data-action="life" data-delta="-1" aria-label="Diminuir 1 de vida">&minus;</button>
+                <span class="life outlined" aria-live="polite">20</span>
+                <button class="sideBtn btnIncrease" data-action="life" data-delta="1" aria-label="Aumentar 1 de vida">+</button>
+            </div>
+            <div class="fiveRow">
+                <button class="fiveBtn btnDecrease" data-action="life" data-delta="-5" aria-label="Diminuir 5 de vida">-5</button>
+                <button class="fiveBtn btnIncrease" data-action="life" data-delta="5" aria-label="Aumentar 5 de vida">+5</button>
+            </div>
+            <div class="badges">
+                <span class="badge" data-badge="poison" hidden><img src="img/P.png" alt="Veneno"><span class="outlined"></span></span>
+                <span class="badge" data-badge="energy" hidden><img src="img/E.png" alt="Energia"><span class="outlined"></span></span>
+                <span class="badge" data-badge="commander" hidden><img src="img/commander.svg" alt="Dano de comandante"><span class="outlined"></span></span>
+            </div>
+            <div class="panel" hidden>
+                <button class="modalClose" data-action="panel" aria-label="Fechar opções">&times;</button>
+                <div class="panelColors">
+                    <button class="manaColor" data-action="color" data-color="W" aria-label="Branco" aria-pressed="false"></button>
+                    <button class="manaColor" data-action="color" data-color="U" aria-label="Azul" aria-pressed="false"></button>
+                    <button class="manaColor" data-action="color" data-color="B" aria-label="Preto" aria-pressed="false"></button>
+                    <button class="manaColor" data-action="color" data-color="R" aria-label="Vermelho" aria-pressed="false"></button>
+                    <button class="manaColor" data-action="color" data-color="G" aria-label="Verde" aria-pressed="false"></button>
+                </div>
+                <div class="panelRow" data-counter="poison">
+                    <div class="rowHead"><img src="img/P.png" alt="Veneno"></div>
+                    <button class="counterBtn btnDecrease" data-action="poison" data-delta="-1" aria-label="Diminuir veneno">-1</button>
+                    <span class="value outlined"></span>
+                    <button class="counterBtn btnIncrease" data-action="poison" data-delta="1" aria-label="Aumentar veneno">+1</button>
+                </div>
+                <div class="panelRow" data-counter="energy">
+                    <div class="rowHead"><img src="img/E.png" alt="Energia"></div>
+                    <button class="counterBtn btnDecrease" data-action="energy" data-delta="-1" aria-label="Diminuir energia">-1</button>
+                    <span class="value outlined"></span>
+                    <button class="counterBtn btnIncrease" data-action="energy" data-delta="1" aria-label="Aumentar energia">+1</button>
+                </div>
+                <div class="panelRow commanderRow" hidden>
+                    <div class="rowHead"><img src="img/commander.svg" alt=""><span class="rowLabel"></span></div>
+                    <button class="counterBtn btnDecrease" data-action="commander" data-delta="-1" aria-label="Diminuir dano de comandante">-1</button>
+                    <span class="value outlined"></span>
+                    <button class="counterBtn btnIncrease" data-action="commander" data-delta="1" aria-label="Aumentar dano de comandante">+1</button>
+                </div>
+            </div>
+        </section>
+    </template>
+
+    <div id="menu" class="modalOverlay" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="modalBox">
+            <button id="menuClose" class="modalClose" aria-label="Fechar">&times;</button>
+            <h2 class="menuTitle">Jogadores</h2>
+            <div id="playerCountOptions">
+                <button class="countBtn" data-count="1" aria-label="1 jogador" aria-pressed="false">1</button>
+                <button class="countBtn" data-count="2" aria-label="2 jogadores" aria-pressed="false">2</button>
+            </div>
+            <div class="singleOnly">
+                <h2 class="menuTitle">Temas</h2>
+                <div id="colors">
+                    <button class="manaColor" data-color="W" aria-label="Branco" aria-pressed="false"></button>
+                    <button class="manaColor" data-color="U" aria-label="Azul" aria-pressed="false"></button>
+                    <button class="manaColor" data-color="B" aria-label="Preto" aria-pressed="false"></button>
+                    <button class="manaColor" data-color="R" aria-label="Vermelho" aria-pressed="false"></button>
+                    <button class="manaColor" data-color="G" aria-label="Verde" aria-pressed="false"></button>
+                </div>
+                <p class="menuHint">Nenhuma cor marcada: incolor</p>
+            </div>
+            <div id="menuIcons">
+                <button id="energy" class="iconBtn singleOnly" aria-pressed="false" aria-label="Contador de energia"><img src="img/E.png" class="icon" alt=""></button>
+                <button id="poison" class="iconBtn singleOnly" aria-pressed="false" aria-label="Contador de veneno"><img src="img/P.png" class="icon" alt=""></button>
+                <button id="crown" class="iconBtn" aria-pressed="false" aria-label="Monarca"><img src="img/crown.png" class="icon" alt=""></button>
+                <button id="commander" class="iconBtn" aria-label="Modo comandante" aria-pressed="false"><img src="img/commander.svg" class="icon" alt=""></button>
+                <button id="moon" class="iconBtn" aria-label="Dia e noite" aria-pressed="false"><img src="img/moon.png" class="icon" alt=""></button>
+                <button id="dice" class="iconBtn" aria-label="Moeda e dados"><img src="img/d6.svg" class="icon" alt=""></button>
+            </div>
+            <div id="resetDiv">
+                <button id="resetAll" class="btnDecrease">Resetar tudo</button>
+            </div>
+            <button id="clearData" class="clearDataBtn">Limpar dados</button>
         </div>
     </div>
-    <div id="monarch">       
-        <img src="img/crown.png" id="monarchImg">
-    </div>
-    <div id="lifeCounter">       
-        <span id="lifeSpan">20</span><br><br>
-        <button id="lifeDecrease5">-5</button>
-        <button id="lifeDecrease1">-1</button>
-        <button id="lifeIncrease1">+1</button>
-        <button id="lifeIncrease5">+5</button>
-    </div>
-    <div id="poisonEnergyDiv">
-        <div id="poisonCounter">
-            <img src="img/P.png" id="poisonIcon">
-            <span id="poisonSpan">0</span><br>
-            <button id="poisonDecrease">-1</button>
-            <button id="poisonIncrease">+1</button>
-        </div>  
-        <div id="energyCounter">
-            <img src="img/E.png" id="energyIcon">
-            <span id="energySpan">0</span><br>
-            <button id="energyDecrease">-1</button>
-            <button id="energyIncrease">+1</button>
+
+    <div id="diceModal" class="modalOverlay" role="dialog" aria-modal="true" aria-label="Moeda e dados">
+        <div class="modalBox">
+            <button id="diceClose" class="modalClose" aria-label="Fechar">&times;</button>
+            <div id="diceOptions">
+                <button id="diceCoin" class="iconBtn" aria-label="Moeda" aria-pressed="false"><img src="img/coin.svg" class="icon" alt=""></button>
+                <button id="diceD6" class="iconBtn" aria-label="Dado de 6 lados" aria-pressed="false"><img src="img/d6.svg" class="icon" alt=""></button>
+                <button id="diceD20" class="iconBtn" aria-label="Dado de 20 lados" aria-pressed="false"><img src="img/d20.svg" class="icon" alt=""></button>
+            </div>
+            <p id="diceHint">Escolha moeda, d6 ou d20</p>
+            <button id="diceStage" class="iconBtn" aria-label="Rolar novamente" hidden>
+                <img id="diceIcon" src="" alt="">
+                <span id="diceResult"></span>
+            </button>
+            <span id="diceAnnounce" class="srOnly" aria-live="polite"></span>
         </div>
     </div>
 </body>
