@@ -37,13 +37,14 @@ O fundo vem das cores de mana selecionadas (branco, azul, preto, vermelho e verd
 
 | Cores marcadas | Tema |
 | --- | --- |
+| Nenhuma | Incolor (tema padrão): faixa cinza com o símbolo de mana incolor |
 | 1 | Uma faixa de cor cheia com o símbolo de mana da cor |
 | 2 | Guilda: duas faixas de cor com o símbolo da guilda |
 | 3 | Clã ou fragmento: três faixas de cor com o símbolo |
-| 4 | Gradiente com as cores marcadas |
-| 5 | Imagem das cinco cores |
+| 4 | Quatro faixas de cor, cada uma com o símbolo de mana da sua cor |
+| 5 | Pentagrama com os cinco símbolos de mana em fundo preto |
 
-Nos temas de 1, 2 e 3 cores (`img/minimal/`), o símbolo atravessa as faixas e cada trecho usa um tom da cor da faixa onde está. As combinações de 4 cores ainda não têm imagem e usam um gradiente no lugar.
+Nos temas de 1, 2 e 3 cores (`img/minimal/`), o símbolo atravessa as faixas e cada trecho usa um tom da cor da faixa onde está. Os temas de 4 cores não têm símbolo oficial, então usam os 4 símbolos de mana, um por faixa. As faixas de 4 cores são desenhadas pela área que aparece em celulares altos, onde o fundo é cortado nas laterais. Se alguma combinação de cores não tiver imagem, o app usa um gradiente com as cores marcadas.
 ### Adicionar uma imagem de tema
 
 1. Salve a imagem em `img/` (ou em `img/minimal/`), de preferência em WebP, com cerca de 1080 px de largura.
@@ -75,8 +76,4 @@ img/                Fundos dos temas, ícones e SVGs
 
 ## Limpar os dados salvos
 
-Ainda não há botão para isso. No console do navegador:
-
-```js
-localStorage.removeItem("lifeCounterState");
-```
+No menu, o botão "Limpar dados" apaga tudo o que foi salvo no navegador e volta o app ao estado inicial (1 jogador, 20 de vida, sem modo comandante e com o fundo padrão). É diferente do "Resetar tudo", que só reinicia a partida. Por segurança, o botão pede um segundo toque em até 3 segundos para confirmar.

@@ -10,6 +10,7 @@ const HOLD_REPEAT_MS = 100;
 const DICE_ROLL_MS = 1000;
 const DICE_TICK_MS = 80;
 const STORAGE_KEY = "lifeCounterState";
+const CLEAR_CONFIRM_MS = 3000;
 
 const COLOR_ORDER = ["W", "U", "B", "R", "G"];
 
@@ -22,6 +23,7 @@ const COLOR_VARS = {
 };
 
 const THEMES = {
+    "": { image: "minimal/colorless.webp" },
     W: { image: "minimal/plains.webp" },
     U: { image: "minimal/island.webp" },
     B: { image: "minimal/swamp.webp" },
@@ -47,7 +49,12 @@ const THEMES = {
     UBG: { image: "minimal/sultai.webp" },
     WBR: { image: "minimal/mardu.webp" },
     URG: { image: "minimal/temur.webp" },
-    WUBRG: { image: "5-colors.webp" },
+    WUBR: { image: "minimal/yore-tiller.webp" },
+    UBRG: { image: "minimal/glint-eye.webp" },
+    WBRG: { image: "minimal/dune-brood.webp" },
+    WURG: { image: "minimal/ink-treader.webp" },
+    WUBG: { image: "minimal/witch-maw.webp" },
+    WUBRG: { image: "minimal/five-colors.webp", position: "center 97%" },
 };
 
 const DICE = {
@@ -104,20 +111,24 @@ function newPlayer() {
     };
 }
 
-const state = {
-    playerCount: 1,
-    commanderMode: false,
-    isDay: true,
-    dayNightVisible: false,
-    monarch: -1,
-    single: {
-        poisonVisible: false,
-        energyVisible: false,
-        monarchVisible: false,
-        monarchInactive: false,
-    },
-    players: Array.from({ length: MAX_PLAYERS }, newPlayer),
-};
+function createInitialState() {
+    return {
+        playerCount: 1,
+        commanderMode: false,
+        isDay: true,
+        dayNightVisible: false,
+        monarch: -1,
+        single: {
+            poisonVisible: false,
+            energyVisible: false,
+            monarchVisible: false,
+            monarchInactive: false,
+        },
+        players: Array.from({ length: MAX_PLAYERS }, newPlayer),
+    };
+}
+
+const state = createInitialState();
 
 const openPanels = new Set();
 
@@ -143,6 +154,10 @@ function backgroundFor(colors) {
     if (!colors) return "";
     const stops = [...colors].map((letter) => COLOR_VARS[letter]);
     return `linear-gradient(160deg, ${stops.join(", ")})`;
+}
+
+function backgroundPositionFor(colors) {
+    return THEMES[colors]?.position ?? "";
 }
 
 function mergeSaved(target, saved) {
@@ -242,6 +257,7 @@ function renderPlayer(index) {
     crown.classList.toggle("inactive", state.monarch !== index);
     crown.setAttribute("aria-pressed", state.monarch === index);
     zone.style.backgroundImage = backgroundFor(player.colors);
+    zone.style.backgroundPosition = backgroundPositionFor(player.colors);
     renderPanel(zone, index);
 }
 
@@ -389,6 +405,37 @@ function resetAll() {
     update();
 }
 
+let clearDataTimer;
+
+function disarmClearData() {
+    clearTimeout(clearDataTimer);
+    const button = $("clearData");
+    button.textContent = "Limpar dados";
+    button.removeAttribute("aria-label");
+    button.classList.remove("armed");
+}
+
+function clearData() {
+    const button = $("clearData");
+    if (!button.classList.contains("armed")) {
+        button.textContent = "Toque de novo para confirmar";
+        button.setAttribute("aria-label", "Confirmar limpeza dos dados salvos");
+        button.classList.add("armed");
+        clearDataTimer = setTimeout(disarmClearData, CLEAR_CONFIRM_MS);
+        return;
+    }
+    disarmClearData();
+    try {
+        localStorage.removeItem(STORAGE_KEY);
+    } catch {
+        return;
+    }
+    Object.assign(state, createInitialState());
+    openPanels.clear();
+    closeMenu();
+    renderAll();
+}
+
 const ACTIONS = {
     life: (index, button) => changeLife(index, Number(button.dataset.delta)),
     poison: (index, button) => changeCounter(index, "poison", Number(button.dataset.delta)),
@@ -445,6 +492,7 @@ function openMenu() {
 }
 
 function closeMenu() {
+    disarmClearData();
     $("menu").classList.remove("show");
     $("menuBTN").setAttribute("aria-expanded", "false");
 }
@@ -568,6 +616,7 @@ on("commander", toggleCommanderMode);
 on("moon", toggleDayNightVisible);
 on("dayNightBtn", toggleDayNight);
 on("resetAll", resetAll);
+on("clearData", clearData);
 on("dice", () => {
     closeMenu();
     openDiceModal();

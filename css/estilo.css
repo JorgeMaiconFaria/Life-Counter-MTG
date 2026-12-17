@@ -40,7 +40,7 @@ button {
     padding: 3.2rem 0.5rem 1rem;
     overflow-y: auto;
     color: white;
-    background: #111 url(../img/minimal/forest.webp) center / cover no-repeat fixed;
+    background: #111 url(../img/minimal/colorless.webp) center / cover no-repeat fixed;
 }
 
 #monarch {
@@ -143,7 +143,7 @@ button {
     padding: 0.5rem;
     overflow: hidden;
     color: white;
-    background: #111 url(../img/minimal/forest.webp) center / cover no-repeat;
+    background: #111 url(../img/minimal/colorless.webp) center / cover no-repeat;
 }
 
 .player.flipped {
@@ -498,6 +498,13 @@ body:not([data-players="1"]) #dayNightBtn {
     margin-top: 1.2rem;
 }
 
+.menuHint {
+    margin: 0.6rem 0 0;
+    font-size: 0.8rem;
+    color: #555;
+    text-align: center;
+}
+
 #colors {
     display: flex;
     flex-wrap: wrap;
@@ -556,6 +563,23 @@ body:not([data-players="1"]) #dayNightBtn {
 #resetAll {
     padding: 0.5rem 1rem;
     border-radius: 1rem;
+}
+
+.clearDataBtn {
+    display: block;
+    margin: 1.2rem auto 0;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+    color: #444;
+    background: none;
+    border: 1px solid #888;
+    border-radius: 0.7rem;
+}
+
+.clearDataBtn.armed {
+    color: white;
+    background: #b32a2f;
+    border-color: #b32a2f;
 }
 
 .srOnly {
